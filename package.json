@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "start": "ng serve",
-    "build": "ng build"
+    "build": "ng build",
+    "build:render": "ng build && node scripts/configure-render.mjs"
   },
   "dependencies": {
     "@angular/common": "~21.2.0",

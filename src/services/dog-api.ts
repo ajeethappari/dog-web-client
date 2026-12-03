@@ -1,4 +1,5 @@
 import { HttpClient } from '@angular/common/http';
+import { DOCUMENT } from '@angular/common';
 import { inject, Injectable } from '@angular/core';
 
 export interface DogInput {
@@ -24,7 +25,9 @@ interface DogResponse {
 @Injectable({ providedIn: 'root' })
 export class DogApi {
   private readonly http = inject(HttpClient);
-  private readonly url = '/api/v1/dogs';
+  private readonly apiOrigin =
+    inject(DOCUMENT).querySelector<HTMLMetaElement>('meta[name="dog-api-origin"]')?.content ?? '';
+  private readonly url = `${this.apiOrigin}/api/v1/dogs`;
 
   list(page: number, limit: number, search: string) {
     return this.http.get<DogPage>(this.url, { params: { page, limit, search } });
