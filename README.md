@@ -34,7 +34,7 @@ breed or sub-breed. Use **Add dog**, **Edit**, or **Delete** to manage records.
 ## Other links
 
 - [Backend repository](https://github.com/ajeethappari/dog-api-service)
-- [Production UI](https://dog-web-client.onrender.com)
+- [Dog Directory Dashboard](https://dog-web-client.onrender.com)
 
-> **Note** — On the production UI, dog records may take about 10 seconds to load
+> **Note** — [Dog Directory Dashboard](https://dog-web-client.onrender.com) may take about 10 seconds to load
 > after a period of inactivity while the API starts up on Render's free tier.
