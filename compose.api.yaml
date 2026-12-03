@@ -1,0 +1,11 @@
+services:
+  frontend:
+    environment:
+      DOG_API_UPSTREAM: backend:8080
+    networks:
+      - api
+
+networks:
+  api:
+    external: true
+    name: ${DOG_API_NETWORK:-dog-api-service_default}

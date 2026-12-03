@@ -1,0 +1,102 @@
+<header class="wrap bar">
+  <div class="branding">Dog Directory</div>
+  <button class="primary" type="button" [disabled]="saving() || removing()" (click)="startEdit()"><span aria-hidden="true">+</span> Add dog</button>
+</header>
+
+<main class="wrap">
+  <section class="intro" aria-labelledby="page-title">
+    <div class="intro-copy">
+      <h1 id="page-title">Explore dog breeds</h1>
+      <p>Find breeds and sub-breeds in your directory.</p>
+    </div>
+  </section>
+
+  <div class="directory-content">
+    <h2 class="directory-title" id="directory-title">All dogs</h2>
+    <p class="notice" role="status">{{ notice() }}</p>
+
+    <section class="panel directory" aria-labelledby="directory-title">
+      <div class="tools">
+        <div class="search">
+          <label class="sr-only" for="search">Search dogs</label>
+          <input id="search" type="search" placeholder="Search names or sub-breeds" [ngModel]="search()" (ngModelChange)="changeSearch($event)">
+        </div>
+        @if (!loading() && !loadError()) {
+          <span class="count">{{ rangeStart() }}–{{ rangeEnd() }} of {{ total() }} dogs</span>
+        }
+      </div>
+
+      @if (loading()) {
+        <p class="empty" role="status">Loading dogs…</p>
+      } @else if (loadError()) {
+        <div class="empty">
+          <p class="error" role="alert">{{ loadError() }}</p>
+          <button type="button" (click)="load()">Retry</button>
+        </div>
+      } @else if (dogs().length === 0) {
+        <p class="empty">{{ search().trim() ? 'No dogs match your search.' : 'No dogs have been added yet.' }}</p>
+      } @else {
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">Name</th><th scope="col">Sub-breeds</th><th scope="col" class="right">Actions</th></tr></thead>
+            <tbody>
+              @for (dog of dogs(); track dog.id) {
+                <tr>
+                  <th scope="row">{{ dog.name }}</th>
+                  <td>
+                    @if (dog.subBreeds.length) {
+                      <div class="tags">
+                        @for (sub of dog.subBreeds; track $index) { <span class="tag">{{ sub }}</span> }
+                      </div>
+                    } @else {
+                      <span class="muted">None</span>
+                    }
+                  </td>
+                  <td class="right">
+                    <div class="actions">
+                      <button type="button" class="text-button" [attr.aria-label]="'Edit ' + dog.name" [disabled]="saving() || removing()" (click)="startEdit(dog)">Edit</button>
+                      <button type="button" class="text-button danger-text" [attr.aria-label]="'Delete ' + dog.name" [disabled]="saving() || removing()" (click)="confirmDelete(dog)">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      @if (total() > pageSize) {
+        <nav class="pagination" aria-label="Dog list pages">
+          <button type="button" [disabled]="loading() || !!loadError() || page() === 1" (click)="load(page() - 1)">Previous</button>
+          <button type="button" [disabled]="loading() || !!loadError() || page() * pageSize >= total()" (click)="load(page() + 1)">Next</button>
+        </nav>
+      }
+    </section>
+  </div>
+</main>
+
+<dialog #editorDialog aria-labelledby="editor-title" (cancel)="saving() && $event.preventDefault()">
+  <h2 id="editor-title">{{ editing() ? 'Edit dog' : 'Add a dog' }}</h2>
+  @if (editing(); as current) { <p class="editing-label">Editing {{ current.name }}</p> }
+  <form (ngSubmit)="save()">
+    <label for="name">Name</label>
+    <input #nameField autofocus id="name" name="name" [(ngModel)]="name" placeholder="e.g. bulldog" required [disabled]="saving() || removing()">
+    <label for="subs">Sub-breeds <span class="muted">(optional)</span></label>
+    <textarea id="subs" name="subs" rows="3" [(ngModel)]="subBreeds" placeholder="e.g. boston, french" aria-describedby="subs-help" [disabled]="saving() || removing()"></textarea>
+    <small id="subs-help">Separate sub-breeds with commas.</small>
+    @if (formError()) { <p class="error" role="alert">{{ formError() }}</p> }
+    <div class="form-actions dialog-actions">
+      <button type="submit" class="primary" [disabled]="saving() || removing() || loading() || !!loadError()">{{ saving() ? 'Saving…' : editing() ? 'Save changes' : 'Add dog' }}</button>
+      <button type="button" [disabled]="saving()" (click)="editorDialog.close()">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog #deleteDialog aria-labelledby="delete-title" (close)="closeDelete()" (cancel)="removing() && $event.preventDefault()">
+  <h2 id="delete-title">Delete {{ deleting()?.name }}?</h2>
+  <p>This will permanently remove the dog and its sub-breeds.</p>
+  @if (deleteError()) { <p class="error" role="alert">{{ deleteError() }}</p> }
+  <div class="form-actions dialog-actions">
+    <button type="button" autofocus [disabled]="removing()" (click)="deleteDialog.close()">Cancel</button>
+    <button type="button" class="danger" [disabled]="removing()" (click)="remove()">{{ removing() ? 'Deleting…' : 'Delete dog' }}</button>
+  </div>
+</dialog>

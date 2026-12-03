@@ -1,0 +1,10 @@
+name: dog-frontend
+
+services:
+  frontend:
+    build: .
+    ports:
+      - "4200:80"
+    environment:
+      DOG_API_UPSTREAM: ${DOG_API_UPSTREAM:-host.docker.internal:8081}
+    restart: unless-stopped
