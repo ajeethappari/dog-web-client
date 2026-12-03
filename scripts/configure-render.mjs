@@ -12,8 +12,9 @@ if (apiUrl.protocol !== 'https:' || ![apiUrl.origin, apiUrl.origin + '/'].includ
 
 const indexFile = new URL('../dist/dog-web-client/browser/index.html', import.meta.url);
 const html = await readFile(indexFile, 'utf8');
-const placeholder = '<meta name="dog-api-origin" content="">';
-if (!html.includes(placeholder)) {
-  throw new Error('The built index.html is missing the dog-api-origin placeholder.');
+const headEnd = '</head>';
+if (!html.includes(headEnd)) {
+  throw new Error('The built index.html is missing its closing head tag.');
 }
-await writeFile(indexFile, html.replace(placeholder, `<meta name="dog-api-origin" content="${apiUrl.origin}">`));
+const apiMeta = `<meta name="dog-api-origin" content="${apiUrl.origin}">`;
+await writeFile(indexFile, html.replace(headEnd, apiMeta + headEnd));
